@@ -89,4 +89,4 @@ See `CITATION.cff`. Companion study on overall survival: gAFT-TACE (<https://git
 
 ## Contact
 
-Emmanuel Djegou (emmanueldjegou5@gmail.com) · Ahmed Shiha, Ph.D. (Ahmedgshiha@gmail.com)
+Emmanuel Djegou, Ph.D. (emmanueldjegou5@gmail.com) · Ahmed Shiha, Ph.D. (Ahmedgshiha@gmail.com)
