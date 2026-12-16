@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying article."
+title: "crAFT-TACE: code for 'A Competing-Risks Accelerated Failure Time Model for Predicting Treatment Failure in Patients With Hepatocellular Carcinoma Following Initial Transarterial Chemoembolization'"
+authors:
+  - family-names: Djegou
+    given-names: Emmanuel
+    email: emmanueldjegou5@gmail.com
+  - family-names: Shiha
+    given-names: Ahmed
+    email: Ahmedgshiha@gmail.com
+repository-code: "https://github.com/EmmanuelMasavoDjegou/crAFT-TACE"
+license: MIT
+version: "1.0"
