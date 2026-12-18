@@ -1,4 +1,4 @@
-# 55_validation.R : temporal validation (first TACE 2021-2023) of the four frozen candidates for the cumulative incidence of
+# 55_validation.R : temporal validation (first TACE 2021-2023) of the four candidate models fixed after development for the cumulative incidence of
 # TACE failure, plus a description of the final model. No overall-survival score (HAP, mHAP-II, mHAP-III, ALBI, BCLC, Child-Pugh)
 # is used as a comparator, because none was developed to predict TACE failure.
 source("R/utils_cr.R"); source("R/utils_flexsurv.R"); set.seed(55)

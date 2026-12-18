@@ -14,7 +14,7 @@ and gives each patient's probability that TACE fails by 12 or 24 months, account
 The study models **TACE failure** ("unTACEable progression") **from the first TACE session**, with **death without failure as a competing event**.
 It asks four questions:
 
-- **RQ1. Incidence.** How often and how soon does TACE fail, and how much does a naive Kaplan–Meier analysis overstate it?
+- **RQ1. Incidence.** How often and how soon does TACE fail, and how much does a naive Kaplan–Meier analysis (deaths treated as censored) overstate it?
 - **RQ2. Predictors.** Which baseline factors affect the hazard of failure, the hazard of death without failure, and the cumulative incidence of failure?
 - **RQ3. Model structure.** Do proportional (sub)hazards hold, and which competing-risks model predicts best: Fine–Gray, Fine–Gray with time-dependent effects, cause-specific Cox, or parametric cause-specific?
 - **RQ4. Validation.** How well does the selected model predict failure in patients treated later?
@@ -25,6 +25,31 @@ Overall-survival scores (HAP, mHAP-II, mHAP-III, ALBI, BCLC, Child–Pugh) are *
 > cannot be shared publicly. To run, the scripts need the center's workbook (`data/hcc_workbook.xlsx`).
 > The JSON files in `results/main/` contain aggregate results only.
 
+## Key terms
+
+Plain-language definitions for readers less familiar with the statistical or the clinical vocabulary (the same definitions appear in Table 1 of the paper).
+
+**Clinical terms**
+
+- **AFP, varices.** Alpha-fetoprotein, a blood tumor marker; esophageal varices, dilated veins caused by portal hypertension in chronic liver disease.
+- **TACE failure.** Here, progression judged by the treating team to be no longer suitable for further TACE ("unTACEable progression"), recorded in the clinical database.
+- **cTACE, mRECIST.** Conventional TACE with Lipiodol; mRECIST grades the response of the viable, contrast-enhancing tumor on imaging.
+- **Child–Pugh, ALBI, BCLC.** Liver-function grades (Child–Pugh, ALBI) and the Barcelona Clinic Liver Cancer staging system.
+
+**Statistical terms**
+
+- **Competing event.** An event that prevents the event of interest from happening; here, death before TACE failure.
+- **Cumulative incidence.** The probability of having had TACE failure by a given time, taking into account that some patients die first.
+- **Naive estimate.** One minus the Kaplan–Meier estimate with deaths treated as censored; it overstates the risk of failure because it assumes that patients who died could still have failed.
+- **Cause-specific hazard.** The instantaneous rate of one event (failure, or death without failure) among patients still free of both events; it describes how a factor affects that event directly.
+- **Subdistribution hazard (Fine–Gray).** A hazard defined so that its effects translate directly into the cumulative incidence; it describes the net effect of a factor on the probability of failure.
+- **Accelerated failure time model, time ratio.** A model in which characteristics stretch or shrink the time to an event; a time ratio of 0.8 means a 20% shorter time to that event.
+- **Discrimination (AUC).** How well predicted risks separate patients who have TACE failure by a given time from those who do not (0.5 = chance, 1 = perfect).
+- **Calibration (O/E, slope).** Agreement between predicted and observed risks: O/E is observed over expected events (ideal 1); a slope below 1 means predictions too extreme.
+- **Brier score, IPA.** The Brier score is the average squared error of predicted probabilities (lower is better). The index of prediction accuracy (IPA) is the percentage reduction in Brier score relative to predicting the same average risk for everyone.
+- **Bootstrap optimism.** Over-estimation of performance when a model is tested on its own data, estimated by repeating the whole analysis in resamples.
+- **Net benefit, decision curve.** Benefit of using the model to decide, at a chosen risk threshold, counting true positives and penalizing false positives.
+
 ## Files
 
 | File | What it does |
@@ -34,11 +59,25 @@ Overall-survival scores (HAP, mHAP-II, mHAP-III, ALBI, BCLC, Child–Pugh) are *
 | `R/52_cs_parametric.R` | Parametric and flexible parametric models for each cause-specific hazard; AIC/BIC table; nested generalized gamma and spline tests |
 | `R/53_fine_gray.R` | Fine and Gray model: four-step selection, functional form, Schoenfeld residuals, *x* log *t* tests, time-dependent subhazard ratio, influence, observed vs predicted incidence |
 | `R/54_bootstrap.R` | Bootstrap (200 resamples) of the four complete procedures; optimism-corrected AUC, Brier, IPA and calibration slope; pre-specified choice of the final model |
-| `R/55_validation.R` | Temporal validation (2021–2023) of the four frozen models; final-model coefficients and figures |
+| `R/55_validation.R` | Temporal validation (2021–2023) of the four candidate models, fixed after development; final-model coefficients and figures |
+| `R/calculator_crAFT.R` | Stand-alone calculator (base R only): cumulative incidence of TACE failure, accounting for death, for one patient |
 | `R/utils_cr.R` | Competing-risks data, selection, Fine–Gray (with and without time-dependent effects), cause-specific and parametric cumulative incidence, performance measures |
 | `R/utils_flexsurv.R`, `R/utils_models.R`, `R/utils_data.R` | Parametric fitters (`flexsurv`, `survreg`), fractional polynomials, data reading and imputation (shared with gAFT-TACE) |
 | `run_all.sh` | Runs everything in order |
 | `images/banner.png` | Header image for this README (figures from the paper) |
+
+## Using the model for one patient
+
+`R/calculator_crAFT.R` needs no data and no packages. Values come from the pre-procedural assessment before the first TACE.
+
+```r
+source("R/calculator_crAFT.R")
+craft_predict(age = 60, afp = 25, albumin = 3.5, bilirubin = 1.1, creatinine = 0.9, hemoglobin = 12.5,
+              size = 5, smoking = 0, multiple = 1, varices = 0, diabetes = 1)
+# risk of TACE failure 17% (1 y), 32% (2 y), 40% (3 y)
+```
+
+Units: age years, AFP ng/mL, albumin and hemoglobin g/dL, bilirubin and creatinine mg/dL, size cm, binary inputs 0/1. The calculator reproduces the fitted model to within 1e-7. See the Recommendations section of the paper before clinical use.
 
 ## How to run
 
@@ -83,10 +122,14 @@ The analysis follows Collett, *Modelling Survival Data in Medical Research* (4th
 - **Numerical guards.** In some bootstrap resamples the fractional-polynomial terms extrapolate to extreme values; predicted risks are then bounded to [0, 1] and infinite hazards handled explicitly, so every resample completes.
 - **Selection is unstable.** The Fine–Gray procedure produced 197 different predictor sets in 200 resamples; the README and the paper report selection frequencies.
 
+## Related papers
+
+- Uses the cohort, baseline variables and imputation of: Djegou E, Shiha A. *Development of an Accelerated Failure Time Model for Overall Survival after Transarterial Chemoembolization and Temporal Validation against mHAP-III* (gAFT-TACE). **[Journal, volume, pages, DOI and link to be added upon publication]**
+
 ## Citation
 
 See `CITATION.cff`. Companion study on overall survival: gAFT-TACE (<https://github.com/EmmanuelMasavoDjegou/gAFT-TACE>).
 
 ## Contact
 
-Emmanuel Djegou, Ph.D. (emmanueldjegou5@gmail.com) · Ahmed Shiha, Ph.D. (Ahmedgshiha@gmail.com)
+Emmanuel Djegou (emmanueldjegou5@gmail.com) · Ahmed Shiha, Ph.D. (Ahmedgshiha@gmail.com)

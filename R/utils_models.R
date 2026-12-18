@@ -8,7 +8,7 @@ source("R/utils_data.R")
 CONT <- c("age", "afp", "alb", "bili", "inr", "cr", "plt", "hgb", "size")     # continuous candidates on the raw scale
 BIN  <- c("male", "daa", "dm", "htn", "smoking", "ps1", "childB", "multi", "varices", "ascites")
 BASEFORM <- c(age = "age", afp = "lafp", alb = "alb", bili = "lbili", inr = "inr", cr = "lcr", plt = "plt", hgb = "hgb", size = "size")
-CANDS <- c(unname(BASEFORM), BIN)   # 19 candidates in their a priori form (log for the three right-skewed laboratory values)
+CANDS <- c(unname(BASEFORM), BIN)   # 19 candidates in their pre-specified form (log for the three right-skewed laboratory values)
 LABEL <- c(age = "Age (years)", lafp = "log AFP", afp = "AFP", alb = "Albumin (g/dL)", lbili = "log bilirubin", bili = "Bilirubin",
   inr = "INR", lcr = "log creatinine", cr = "Creatinine", plt = "Platelets", hgb = "Hemoglobin (g/dL)", size = "Largest tumor (cm)",
   male = "Male sex", daa = "Prior DAA therapy", dm = "Diabetes", htn = "Hypertension", smoking = "Smoking", ps1 = "ECOG PS >= 1",

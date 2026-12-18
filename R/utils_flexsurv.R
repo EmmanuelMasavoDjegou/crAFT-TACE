@@ -100,7 +100,7 @@ fit_rp <- function(dd, vars, m, scale = c("hazard", "odds"), ...) {
   f$S <- function(te, grid = 1:48) { off <- f$lp(te); t(sapply(off, function(o) psurvspline(grid, gamma = gmat(gam, rep(o, length(grid))), knots = kn, scale = scale, lower.tail = FALSE))) }
   fs_ic(f, dd) }
 
-# piecewise exponential PH model as a Poisson GLM on episode-split data (standard GLM fitting, no custom optimizer).
+# piecewise exponential PH model as a Poisson GLM on episode-split data, one record per patient and interval (standard GLM fitting, no custom optimizer).
 # Poisson log-likelihood = survival log-likelihood + sum(d_ij * log e_ij), so subtracting that sum recovers the survival log-likelihood exactly.
 fit_pwe <- function(dd, vars, J, ...) {
   cuts <- unname(quantile(dd$time[dd$status == 1], seq_len(J - 1) / J)); dd$.id <- seq_len(nrow(dd))
